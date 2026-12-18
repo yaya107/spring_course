@@ -1,0 +1,47 @@
+digraph ProxiBanqueSI {
+  rankdir=BT; splines=true; nodesep=0.5; ranksep=0.7;
+  node [shape=record, fontname="Helvetica", fontsize=10, style=filled, fillcolor="#FFFBE6"];
+  edge [fontname="Helvetica", fontsize=9];
+
+  Employe  [label="{«abstract»\nEmploye|nom : String\lprenom : String\l}"];
+  Gerant   [label="{Gerant|}"];
+  Conseiller [label="{Conseiller|MAX_CLIENTS = 10\l|ajouterClient()\lretirerClient()\l}"];
+  Agence   [label="{Agence|id : String \{5 alphanum\}\ldateCreation : LocalDate\l}"];
+  Client   [label="{Client|id, nom, prenom\ladresse, codePostal, ville\ltelephone\ltype : TypeClient\l|patrimoine()\lisFortune() : \> 500 000 €\l}"];
+  Compte   [label="{«abstract»\nCompte|numero : String\lsolde : double\ldateOuverture : LocalDate\l|debiter()\lcrediter()\lgetDecouvertAutorise()\l}"];
+  CC [label="{CompteCourant|decouvert = 1000 €\l}"];
+  CE [label="{CompteEpargne|taux = 3 %\l}"];
+  Carte    [label="{Carte|active : boolean\l|desactiver()\l}"];
+  TypeCarte [label="{«enumeration»\nTypeCarte|VISA_ELECTRON\lVISA_PREMIER\l}", fillcolor="#EEEEEE"];
+  TypeClient [label="{«enumeration»\nTypeClient|PARTICULIER\lENTREPRISE\l}", fillcolor="#EEEEEE"];
+
+  Placement [label="{«entity»\nPlacement|produit : String\lbourse : String\lmontant : double\l}"];
+  node [fillcolor="#E6F2FF"];
+  Rest [label="{«REST»\nContrôleurs|POST/GET/PUT/DELETE /clients\lPOST /virements\lPOST /patrimoine/placements\lGET /agences/\{id\}/audit\lGET /credits/simulation\l}", fillcolor="#E8F5E9"];
+  ClientService [label="{«service»\nClientService|creer()\llire()\lmodifier()\lsupprimer()\l}"];
+  VirementService [label="{«service»\nVirementService|virer(source, dest, montant)\l}"];
+  CreditService [label="{«service»\nCreditService|mensualite()\lcoutTotal()\l}"];
+  PatrimoineService [label="{«service»\nPatrimoineService|placer(client, compte, produit, montant)\lBourses : PARIS, NEW_YORK, TOKYO\l}"];
+  AuditService [label="{«service»\nAuditService|auditer(agence)\lparticulier \> -5 000 €\lentreprise \> -50 000 €\l}"];
+
+  edge [arrowhead=empty];
+  Gerant -> Employe; Conseiller -> Employe;
+  CC -> Compte; CE -> Compte;
+
+  edge [arrowhead=none, taillabel="", headlabel=""];
+  Agence -> Gerant [label="dirigée par", headlabel="1", taillabel="1"];
+  Gerant -> Conseiller [dir=back, arrowtail=odiamond, headlabel="*", label="gère"];
+  Conseiller -> Client [dir=back, arrowtail=odiamond, headlabel="0..10", label="suit"];
+  Client -> CC [arrowtail=diamond, dir=back, headlabel="0..1"];
+  Client -> CE [arrowtail=diamond, dir=back, headlabel="0..1"];
+  Client -> Carte [arrowtail=diamond, dir=back, headlabel="*"];
+  Carte -> TypeCarte [arrowhead=vee];
+  Client -> TypeClient [arrowhead=vee];
+
+  Client -> Placement [arrowtail=none, headlabel="*", label="détient"];
+
+  edge [arrowhead=vee, style=dashed];
+  Rest -> ClientService; Rest -> VirementService; Rest -> PatrimoineService; Rest -> AuditService; Rest -> CreditService;
+  ClientService -> Client; VirementService -> Compte;
+  PatrimoineService -> Client; AuditService -> Agence;
+}

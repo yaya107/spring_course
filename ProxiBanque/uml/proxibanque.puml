@@ -1,0 +1,48 @@
+@startuml ProxiBanqueSI
+skinparam classAttributeIconSize 0
+
+class Agence { id : String {5 alphanum}\ndateCreation : LocalDate }
+abstract class Employe { nom\nprenom }
+class Gerant
+class Conseiller { MAX_CLIENTS = 10 }
+class Client { id\nnom\nprenom\nadresse\ncodePostal\nville\ntelephone\ntype : TypeClient\nisFortune() : > 500000 }
+abstract class Compte { numero\nsolde\ndateOuverture\ndebiter()\ncrediter() }
+class CompteCourant { decouvert = 1000 }
+class CompteEpargne { taux = 3% }
+class Carte { active : boolean }
+class Placement { produit\nbourse\nmontant }
+enum TypeCarte { VISA_ELECTRON\nVISA_PREMIER }
+enum TypeClient { PARTICULIER\nENTREPRISE }
+
+Employe <|-- Gerant
+Employe <|-- Conseiller
+Compte <|-- CompteCourant
+Compte <|-- CompteEpargne
+
+Agence "1" -- "1" Gerant : dirigée par
+Gerant "1" o-- "*" Conseiller
+Conseiller "1" o-- "0..10" Client
+Client "1" *-- "0..1" CompteCourant
+Client "1" *-- "0..1" CompteEpargne
+Client "1" *-- "*" Carte
+Client "1" -- "*" Placement
+Carte --> TypeCarte
+Client --> TypeClient
+
+class ClientService { creer() lire() modifier() supprimer() }
+class VirementService { virer(source, destination, montant) }
+class CreditService { mensualite() coutTotal() }
+class PatrimoineService { placer(client, compte, produit, montant)\nBourses : PARIS, NEW_YORK, TOKYO }
+class AuditService { auditer(agence) : Anomalie[]\nparticulier > -5000, entreprise > -50000 }
+
+class "Contrôleurs REST" as Rest { /clients /virements\n/patrimoine/placements\n/agences/{id}/audit /credits/simulation }
+Rest ..> ClientService
+Rest ..> VirementService
+Rest ..> PatrimoineService
+Rest ..> AuditService
+Rest ..> CreditService
+ClientService ..> Client
+VirementService ..> Compte
+PatrimoineService ..> Client
+AuditService ..> Agence
+@enduml
